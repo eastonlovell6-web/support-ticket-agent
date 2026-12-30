@@ -1,0 +1,71 @@
+# A made-up online shop. Try it without an API key:
+#   ticket-agent run examples/shop/agent.yaml --replay examples/shop/answers.json --today 2026-06-15
+company: Example Shop
+handoff_to: team@shop.example
+signoff: |-
+  Thanks,
+  The Example Shop team
+mode: auto                     # start real inboxes with "draft"
+max_auto_replies_per_day: 2    # per customer
+
+inbox:
+  type: folder
+  path: inbox
+
+tools:
+  orders:
+    type: csv
+    path: orders.csv
+
+ticket_types:
+  order_status:
+    description: Where an order is, or when it will arrive.
+    fields:
+      order_number:
+        description: The order number, a letter A followed by digits.
+        pattern: 'A\d{4}'
+    lookups:
+      - name: order
+        tool: orders
+        with: {order_number: "{fields.order_number}"}
+        owner: email           # must match the sender, or a person handles it
+    replies:
+      - when: {order.status: shipped}
+        auto_send: true
+        body: |
+          Your order {order.order_number} is on its way. You can track it here:
+          {order.tracking_url}
+      - when: {order.status: packing}
+        auto_send: true
+        body: |
+          Your order {order.order_number} is being packed. We'll email you a tracking link when it ships.
+
+  refund:
+    description: Returning an item or asking for money back.
+    fields:
+      order_number:
+        description: The order number, a letter A followed by digits.
+        pattern: 'A\d{4}'
+    lookups:
+      - name: order
+        tool: orders
+        with: {order_number: "{fields.order_number}"}
+        owner: email
+    replies:
+      # No auto_send, so a person always checks this one.
+      # Orders older than 30 days match nothing and go to a person.
+      - when:
+          order.status: delivered
+          order.delivered_on: {within_days: 30}
+        body: |
+          You can return order {order.order_number}. Reply with the item you'd like to send back and we'll email you a label.
+
+  opening_hours:
+    description: When the shop or its support team is open.
+    replies:
+      - auto_send: true
+        body: We're open Monday to Friday, 9 am to 5 pm.
+
+  damaged_item:
+    description: An item arrived broken, wrong or missing.
+    # No replies: always goes to a person, already sorted and summarized.

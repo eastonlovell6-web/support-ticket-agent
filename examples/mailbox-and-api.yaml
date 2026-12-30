@@ -1,0 +1,54 @@
+# A template for a real mailbox and a JSON API. Change the addresses, set the
+# environment variables, then run: ticket-agent check examples/mailbox-and-api.yaml
+company: Example Software
+handoff_to: support-team@software.example
+mode: draft
+
+inbox:
+  type: imap
+  host: imap.software.example
+  address: support@software.example
+  password: ${SUPPORT_MAILBOX_PASSWORD}   # many providers need an app password
+  drafts_folder: Drafts                   # Gmail calls it "[Gmail]/Drafts"
+  # Only needed for mode: auto
+  # smtp: {host: smtp.software.example, port: 465}
+
+tools:
+  accounts:
+    type: http
+    url: https://api.software.example/v1/customers?email={email}
+    headers:
+      Authorization: Bearer ${BILLING_API_KEY}   # use a read-only key
+    result: data                          # where the record is in the response
+  invoices:
+    type: http
+    url: https://api.software.example/v1/customers/{customer_id}/invoices/latest
+
+ticket_types:
+  invoice_copy:
+    description: Wants a copy of their latest invoice or receipt.
+    lookups:
+      - name: account
+        tool: accounts
+        with: {email: "{sender.email}"}
+      - name: invoice
+        tool: invoices
+        with: {customer_id: "{account.id}"}
+    replies:
+      - when: {invoice.status: {in: [paid, open]}}
+        body: |
+          Here is your latest invoice: {invoice.url}
+
+  cancel_plan:
+    description: Wants to cancel or pause their plan.
+    lookups:
+      - name: account
+        tool: accounts
+        with: {email: "{sender.email}"}
+    replies:
+      - when: {account.plan: {not: enterprise}}
+        body: |
+          You can cancel any time under Settings > Billing. You'll keep access until {account.renews_on}.
+
+  bug_report:
+    description: Something in the product is broken or behaving oddly.

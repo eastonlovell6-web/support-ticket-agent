@@ -1,0 +1,5 @@
+{
+  "from": "ava@mail.example",
+  "subject": "Where is my order?",
+  "body": "Hi, order A1001 hasn't arrived yet. Any idea where it is?"
+}

@@ -1,0 +1,5 @@
+order_number,email,status,tracking_url,delivered_on
+A1001,ava@mail.example,shipped,https://track.example/A1001,
+A1002,ben@mail.example,packing,,
+A1003,cara@mail.example,delivered,https://track.example/A1003,2026-06-05
+A1004,dan@mail.example,delivered,https://track.example/A1004,2026-03-01

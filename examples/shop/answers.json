@@ -1,0 +1,101 @@
+{
+  "01-shipped": {
+    "needs_reply": true,
+    "requests": [
+      {
+        "type": "order_status",
+        "summary": "Wants to know where order A1001 is.",
+        "fields": [
+          {
+            "name": "order_number",
+            "value": "A1001"
+          }
+        ]
+      }
+    ]
+  },
+  "02-two-questions": {
+    "needs_reply": true,
+    "requests": [
+      {
+        "type": "order_status",
+        "summary": "Wants to know when order A1002 ships.",
+        "fields": [
+          {
+            "name": "order_number",
+            "value": "A1002"
+          }
+        ]
+      },
+      {
+        "type": "opening_hours",
+        "summary": "Asks for the opening hours.",
+        "fields": []
+      }
+    ]
+  },
+  "03-return": {
+    "needs_reply": true,
+    "requests": [
+      {
+        "type": "refund",
+        "summary": "Wants to return order A1003.",
+        "fields": [
+          {
+            "name": "order_number",
+            "value": "A1003"
+          }
+        ]
+      }
+    ]
+  },
+  "04-old-return": {
+    "needs_reply": true,
+    "requests": [
+      {
+        "type": "refund",
+        "summary": "Wants a refund for order A1004.",
+        "fields": [
+          {
+            "name": "order_number",
+            "value": "A1004"
+          }
+        ]
+      }
+    ]
+  },
+  "05-someone-elses-order": {
+    "needs_reply": true,
+    "requests": [
+      {
+        "type": "order_status",
+        "summary": "Wants the tracking link for order A1001.",
+        "fields": [
+          {
+            "name": "order_number",
+            "value": "A1001"
+          }
+        ]
+      }
+    ]
+  },
+  "06-damaged-and-hours": {
+    "needs_reply": true,
+    "requests": [
+      {
+        "type": "damaged_item",
+        "summary": "A mug arrived broken.",
+        "fields": []
+      },
+      {
+        "type": "opening_hours",
+        "summary": "Asks when they can call.",
+        "fields": []
+      }
+    ]
+  },
+  "07-thanks": {
+    "needs_reply": false,
+    "requests": []
+  }
+}
